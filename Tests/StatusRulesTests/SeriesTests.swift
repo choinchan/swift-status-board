@@ -72,6 +72,18 @@ final class SeriesTests: XCTestCase {
         XCTAssertEqual(plot.map(\.y), [0.1, 0.2, 0.3])
     }
 
+    func testLinesDrawnTogetherShareTheRightEdge() {
+        // 메모리는 100분에 끊기고 CPU만 120분까지 왔다. 메모리 줄이 오른쪽 끝까지 가면 안 된다
+        let memory = [p(80, 50), p(100, 50)], processor = [p(80, 10), p(120, 10)]
+        let end = StatusMath.latest(memory + processor)?.minute
+        XCTAssertEqual(StatusMath.plot(memory, span: 40, endingAt: end).map(\.x), [0, 0.5])
+        XCTAssertEqual(StatusMath.plot(processor, span: 40, endingAt: end).map(\.x), [0, 1])
+    }
+
+    func testPointsAfterTheGivenEndAreDropped() {
+        XCTAssertEqual(StatusMath.plot([p(10, 10), p(20, 20)], span: 10, endingAt: 15).map(\.x), [0.5])
+    }
+
     func testSpanZeroOrNegativeGivesNothing() {
         XCTAssertEqual(StatusMath.plot([p(1, 1)], span: 0), [])
         XCTAssertEqual(StatusMath.plot([p(1, 1)], span: -3), [])

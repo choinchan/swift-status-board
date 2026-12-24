@@ -25,9 +25,9 @@ public struct Thresholds: Sendable, Equatable {
         self.lowerIsWorse = lowerIsWorse
     }
 
-    /// 숫자가 아닌 값(NaN)은 판단할 수 없으므로 `.calm`으로 둡니다. 화면에는 `StatusText`가 "—"로 보여 줍니다.
+    /// 숫자가 아닌 값(NaN)은 `.watch`입니다. 못 읽은 값을 괜찮다고 하지 않습니다. 화면에는 `StatusText`가 "—"로 보여 줍니다.
     public func level(for value: Double) -> StatusLevel {
-        if value.isNaN { return .calm }
+        if value.isNaN { return .watch }
         if lowerIsWorse {
             if value <= urgentAt { return .urgent }
             if value <= watchAt { return .watch }

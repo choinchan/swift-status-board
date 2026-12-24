@@ -19,8 +19,8 @@ final class ThresholdsTests: XCTestCase {
     }
 
     func testNaNIsCalmNotACrash() {
-        XCTAssertEqual(Thresholds.memory.level(for: .nan), .calm)
-        XCTAssertEqual(Thresholds(watchAt: 20, urgentAt: 10, lowerIsWorse: true).level(for: .nan), .calm)
+        XCTAssertEqual(Thresholds.memory.level(for: .nan), .watch)
+        XCTAssertEqual(Thresholds(watchAt: 20, urgentAt: 10, lowerIsWorse: true).level(for: .nan), .watch)
     }
 
     func testLowerIsWorse() {

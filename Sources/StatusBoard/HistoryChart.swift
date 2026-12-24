@@ -35,8 +35,10 @@ public struct HistoryChart: View {
     private func points(_ line: ChartLine) -> [SeriesPoint] { window == .hour ? line.hour : line.day }
 
     public var body: some View {
-        // 모든 줄이 같은 가로 폭을 쓰도록 가장 긴 폭에 맞춘다
-        let span = lines.map { StatusMath.span(of: points($0), window: window) }.max() ?? window.minutes
+        // 모든 줄이 같은 폭과 같은 오른쪽 끝을 쓴다. 줄마다 따로 맞추면 먼저 끊긴 줄이 "지금"까지 이어져 보인다
+        let everything = lines.flatMap { points($0) }
+        let span = StatusMath.span(of: everything, window: window)
+        let end = StatusMath.latest(everything)?.minute
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
         VStack(alignment: .leading, spacing: 8) {
             layout {
@@ -50,7 +52,7 @@ public struct HistoryChart: View {
                 GridLines()
                     .stroke(paint.line, lineWidth: 1)
                 ForEach(lines.sorted { !$0.emphasized && $1.emphasized }) { line in
-                    Curve(points: StatusMath.plot(points(line), span: span))
+                    Curve(points: StatusMath.plot(points(line), span: span, endingAt: end))
                         .stroke(line.emphasized ? paint.text : paint.secondary,
                                 style: StrokeStyle(lineWidth: line.emphasized ? 2.5 : 1.5, lineCap: .round, lineJoin: .round))
                 }

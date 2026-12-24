@@ -61,20 +61,32 @@ public struct DriveReading: Sendable, Equatable, Identifiable {
         self.totalGB = totalGB
     }
 
+    /// 전체 크기와 남은 양을 제대로 받았는지. 아니면 얼마나 찼는지 알 수 없습니다.
+    public var isKnown: Bool { totalGB > 0 && !freeGB.isNaN }
+
     /// 찬 비율 0~1. 전체 크기를 모르거나 0이면 0, 남은 양이 전체보다 크면 0, 음수면 1.
     public var filledFraction: Double {
-        guard totalGB > 0, !freeGB.isNaN else { return 0 }
+        guard isKnown else { return 0 }
         return StatusMath.fraction(1 - freeGB / totalGB, of: 1)
     }
 
+    /// 값을 못 읽었으면 `.watch`입니다.
     public func level(thresholds: Thresholds = .diskFilled) -> StatusLevel {
+        guard isKnown else { return .watch }
         // 소수점 끝자리 오차(84.99999999999999) 때문에 경계가 어긋나지 않게 아홉 자리에서 반올림
-        thresholds.level(for: (filledFraction * 100 * 1e9).rounded() / 1e9)
+        return thresholds.level(for: (filledFraction * 100 * 1e9).rounded() / 1e9)
+    }
+
+    /// "12GB 남음". 값을 못 읽었으면 "값을 못 읽음".
+    public func leftText(words: StatusWords = .korean) -> String {
+        guard isKnown else { return words.driveUnknown }
+        return words.spaceLeft.replacingOccurrences(of: "{size}", with: StatusText.size(max(0, freeGB), words: words))
     }
 
     /// "거의 참 · 12GB 남음", "좁아짐 · 40GB 남음", "300GB 남음"
     public func summary(thresholds: Thresholds = .diskFilled, words: StatusWords = .korean) -> String {
-        let left = words.spaceLeft.replacingOccurrences(of: "{size}", with: StatusText.size(max(0, freeGB), words: words))
+        let left = leftText(words: words)
+        guard isKnown else { return left }
         switch level(thresholds: thresholds) {
         case .urgent: return words.driveAlmostFull + " · " + left
         case .watch: return words.driveTight + " · " + left

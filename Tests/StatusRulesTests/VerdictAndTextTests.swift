@@ -152,3 +152,33 @@ final class SpokenTests: XCTestCase {
         XCTAssertNil(ServerStatus.sampleStale.graphicsMeter())
     }
 }
+
+/// 모르는 값을 "괜찮다"나 "방금"으로 말하지 않는지
+final class UnknownTests: XCTestCase {
+    func testUnreadableValueIsNeverAllClear() {
+        let verdict = ServerStatus(processorPercent: 10, memoryPercent: .nan).verdict()
+        XCTAssertEqual(verdict.level, .watch)
+        XCTAssertEqual(verdict.why, "메모리 —")
+    }
+
+    func testUnreadableDriveSaysSo() {
+        for drive in [DriveReading(name: "X", freeGB: 5, totalGB: 0), DriveReading(name: "X", freeGB: .nan, totalGB: 100),
+                      DriveReading(name: "X", freeGB: 5, totalGB: .nan)] {
+            XCTAssertEqual(drive.level(), .watch)
+            XCTAssertEqual(drive.summary(), "값을 못 읽음")
+            XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, drives: [drive]).verdict().why, "X 값을 못 읽음")
+        }
+        XCTAssertEqual(DriveReading(name: "X", freeGB: 5, totalGB: 0).summary(words: .english), "no reading")
+    }
+
+    func testMemoryFallsBackToPercentWhenUsedIsUnreadable() {
+        XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 40, memoryUsedGB: .nan, memoryTotalGB: 32).memoryMeter().valueText, "40%")
+    }
+
+    func testFooterDoesNotInventTimes() {
+        XCTAssertEqual(ServerStatus.sample.footer(), "켠 지 5일 · 방금 소식")
+        XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1).footer(), "소식 시각 모름")
+        XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, uptimeHours: .nan, ageSeconds: 600).footer(), "10분 전 소식")
+        XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, uptimeHours: 5).footer(words: .english), "Up 5 h · report time unknown")
+    }
+}

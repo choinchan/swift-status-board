@@ -60,11 +60,13 @@ public enum StatusMath {
         return min(window.minutes, max(minimumSpan, Int(min(length, Double(window.minutes)))))
     }
 
-    /// 점들을 그래프 좌표로. 가장 최근 점이 오른쪽 끝(x=1)이고, 폭(`span`)보다 오래된 점은 뺍니다.
+    /// 점들을 그래프 좌표로. 오른쪽 끝(x=1)은 `end`분이고, 폭(`span`)보다 오래된 점은 뺍니다.
+    /// `end`를 안 주면 이 줄의 가장 최근 점이 오른쪽 끝입니다. 여러 줄을 겹쳐 그릴 때는 모두 같은 `end`를 줘야
+    /// 먼저 끊긴 줄이 "지금"까지 이어진 것처럼 보이지 않습니다. `end`보다 뒤의 점은 뺍니다.
     /// 값이 숫자가 아닌 점은 건너뜁니다. 같은 분의 점이 여럿이어도 모두 남깁니다.
     /// 결과는 시간순(왼쪽이 옛것)입니다.
-    public static func plot(_ points: [SeriesPoint], span: Int, maximum: Double = 100) -> [PlotPoint] {
-        guard span > 0, let last = latest(points)?.minute else { return [] }
+    public static func plot(_ points: [SeriesPoint], span: Int, endingAt end: Int? = nil, maximum: Double = 100) -> [PlotPoint] {
+        guard span > 0, let last = end ?? latest(points)?.minute else { return [] }
         return points
             .enumerated()
             .sorted { ($0.element.minute, $0.offset) < ($1.element.minute, $1.offset) }
@@ -72,7 +74,7 @@ public enum StatusMath {
             .compactMap { point -> PlotPoint? in
                 if point.value.isNaN { return nil }
                 let age = Double(last) - Double(point.minute)
-                if age > Double(span) { return nil }
+                if age < 0 || age > Double(span) { return nil }
                 return PlotPoint(x: 1 - age / Double(span), y: fraction(point.value, of: maximum))
             }
     }

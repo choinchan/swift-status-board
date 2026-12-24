@@ -39,18 +39,12 @@ public struct StatusBoardView: View {
                 }
             }
             .opacity(stale ? 0.45 : 1)
-            Text(verbatim: footer)
+            Text(verbatim: status.footer(words: words))
                 .font(.footnote)
                 .foregroundStyle(paint.secondary)
                 .padding(.horizontal, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var footer: String {
-        words.footer
-            .replacingOccurrences(of: "{up}", with: StatusText.uptime(status.uptimeHours, words: words))
-            .replacingOccurrences(of: "{ago}", with: StatusText.ago(status.ageSeconds ?? 0, words: words))
     }
 
     /// 동그라미 옆에 막대 둘. 글자를 아주 크게 하면 동그라미 아래로 내립니다.

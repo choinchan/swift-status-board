@@ -32,7 +32,8 @@ public struct ServerStatus: Sendable, Equatable {
     public var memoryTotalGB: Double
     public var graphics: GraphicsReading?
     public var drives: [DriveReading]
-    public var uptimeHours: Double
+    /// 켠 지 몇 시간인지(모르면 nil)
+    public var uptimeHours: Double?
     /// 지난 1시간(1분 간격)
     public var hour: [StatusSample]
     /// 지난 하루(5분 평균 정도)
@@ -47,7 +48,7 @@ public struct ServerStatus: Sendable, Equatable {
         memoryTotalGB: Double = 0,
         graphics: GraphicsReading? = nil,
         drives: [DriveReading] = [],
-        uptimeHours: Double = 0,
+        uptimeHours: Double? = nil,
         hour: [StatusSample] = [],
         day: [StatusSample] = [],
         ageSeconds: Int? = nil
@@ -77,7 +78,7 @@ public struct ServerStatus: Sendable, Equatable {
     /// 값 글은 "20/32GB"처럼 쓴 양과 전체를 보여 줍니다(전체를 모르면 퍼센트).
     public func memoryMeter(words: StatusWords = .korean) -> MeterReading {
         var meter = MeterReading.percent(name: words.memoryName, value: memoryPercent, thresholds: .memory, words: words)
-        if memoryTotalGB > 0 {
+        if memoryTotalGB > 0, !memoryUsedGB.isNaN {
             meter.valueText = "\(StatusText.whole(memoryUsedGB))/" + StatusText.size(memoryTotalGB, words: words)
         }
         return meter
@@ -101,7 +102,7 @@ public struct ServerStatus: Sendable, Equatable {
         for drive in drives {
             meters.append(MeterReading(
                 name: drive.name,
-                valueText: words.spaceLeft.replacingOccurrences(of: "{size}", with: StatusText.size(max(0, drive.freeGB), words: words)),
+                valueText: drive.leftText(words: words),
                 fraction: drive.filledFraction,
                 level: drive.level()
             ))
@@ -111,6 +112,20 @@ public struct ServerStatus: Sendable, Equatable {
 
     public func verdict(words: StatusWords = .korean, staleAfter: Int = StatusMath.defaultStaleAfter) -> StatusVerdict {
         .make(meters: verdictMeters(words: words), staleAgeSeconds: ageSeconds, staleAfter: staleAfter, words: words)
+    }
+
+    /// 맨 아래 한 줄: "켠 지 5일 · 방금 소식". 모르는 것은 지어내지 않습니다(켠 시간은 빼고, 소식 시각은 모른다고 씁니다).
+    public func footer(words: StatusWords = .korean) -> String {
+        var parts: [String] = []
+        if let uptimeHours, !uptimeHours.isNaN {
+            parts.append(words.footerUptime.replacingOccurrences(of: "{up}", with: StatusText.uptime(uptimeHours, words: words)))
+        }
+        if let ageSeconds {
+            parts.append(words.footerReport.replacingOccurrences(of: "{ago}", with: StatusText.ago(ageSeconds, words: words)))
+        } else {
+            parts.append(words.footerReportUnknown)
+        }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: 선 그래프용 줄

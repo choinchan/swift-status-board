@@ -24,6 +24,7 @@ public struct StatusWords: Sendable, Equatable {
     public var spaceLeft = "{size} 남음"
     public var driveAlmostFull = "거의 참"
     public var driveTight = "좁아짐"
+    public var driveUnknown = "값을 못 읽음"
     public var temperature = "{n}도"
 
     public var processorName = "CPU"
@@ -35,7 +36,9 @@ public struct StatusWords: Sendable, Equatable {
     public var hourSpeech = "지난 1시간"
     public var daySpeech = "지난 하루"
     public var nowLabel = "지금"
-    public var footer = "켠 지 {up} · {ago} 소식"
+    public var footerUptime = "켠 지 {up}"
+    public var footerReport = "{ago} 소식"
+    public var footerReportUnknown = "소식 시각 모름"
 
     public init() {}
 
@@ -61,6 +64,7 @@ public struct StatusWords: Sendable, Equatable {
         words.spaceLeft = "{size} free"
         words.driveAlmostFull = "almost full"
         words.driveTight = "getting tight"
+        words.driveUnknown = "no reading"
         words.temperature = "{n}°C"
         words.processorName = "CPU"
         words.memoryName = "Memory"
@@ -71,7 +75,9 @@ public struct StatusWords: Sendable, Equatable {
         words.hourSpeech = "Last hour"
         words.daySpeech = "Last day"
         words.nowLabel = "now"
-        words.footer = "Up {up} · reported {ago}"
+        words.footerUptime = "Up {up}"
+        words.footerReport = "reported {ago}"
+        words.footerReportUnknown = "report time unknown"
         return words
     }()
 }
