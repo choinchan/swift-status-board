@@ -4,14 +4,14 @@ import Foundation
 public enum StatusText {
     /// 36 → "36%", 0.4 → "1% 아래", 0 → "0%", NaN → "—"
     public static func percent(_ value: Double, words: StatusWords = .korean) -> String {
-        if value.isNaN { return words.unknownValue }
+        if !value.isFinite { return words.unknownValue }
         if value > 0 && value < 1 { return words.belowOnePercent }
         return "\(whole(value))%"
     }
 
     /// 8 → "8GB", 769 → "769GB", 1843 → "1.8TB"
     public static func size(_ gigabytes: Double, words: StatusWords = .korean) -> String {
-        if gigabytes.isNaN { return words.unknownValue }
+        if !gigabytes.isFinite { return words.unknownValue }
         if gigabytes >= 1000 { return String(format: "%.1fTB", gigabytes / 1024) }
         return "\(whole(gigabytes))GB"
     }
@@ -24,9 +24,14 @@ public enum StatusText {
         return fill(words.daysAgo, n: seconds / 86_400)
     }
 
+    /// 52 → "52도", 숫자가 아니면 "—"
+    public static func temperature(_ celsius: Double, words: StatusWords = .korean) -> String {
+        celsius.isFinite ? fill(words.temperature, n: whole(celsius)) : words.unknownValue
+    }
+
     /// 켠 지 얼마나 됐는지. 48시간부터 일 단위, 그 전에는 시간 단위(최소 1시간).
     public static func uptime(_ hours: Double, words: StatusWords = .korean) -> String {
-        if hours.isNaN { return words.unknownValue }
+        if !hours.isFinite { return words.unknownValue }
         if hours >= 48 { return fill(words.uptimeDays, n: whole(hours / 24)) }
         return fill(words.uptimeHours, n: max(1, whole(hours)))
     }

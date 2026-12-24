@@ -74,7 +74,7 @@ final class TextTests: XCTestCase {
         XCTAssertEqual(StatusText.percent(36.5), "37%")
         XCTAssertEqual(StatusText.percent(250), "250%")
         XCTAssertEqual(StatusText.percent(.nan), "—")
-        XCTAssertEqual(StatusText.percent(.infinity), "1000000000000%")
+        XCTAssertEqual(StatusText.percent(.infinity), "—")
     }
 
     func testSize() {
@@ -169,6 +169,12 @@ final class UnknownTests: XCTestCase {
             XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, drives: [drive]).verdict().why, "X 값을 못 읽음")
         }
         XCTAssertEqual(DriveReading(name: "X", freeGB: 5, totalGB: 0).summary(words: .english), "no reading")
+    }
+
+    func testInfiniteTemperatureIsUrgentButNotPrintedAsANumber() {
+        let meter = ServerStatus(processorPercent: 1, memoryPercent: 1, graphics: GraphicsReading(usePercent: 5, temperatureC: .infinity)).graphicsMeter()
+        XCTAssertEqual(meter?.valueText, "5% · —")
+        XCTAssertEqual(meter?.level, .urgent)
     }
 
     func testMemoryFallsBackToPercentWhenUsedIsUnreadable() {

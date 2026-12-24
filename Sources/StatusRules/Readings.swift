@@ -62,7 +62,7 @@ public struct DriveReading: Sendable, Equatable, Identifiable {
     }
 
     /// 전체 크기와 남은 양을 제대로 받았는지. 아니면 얼마나 찼는지 알 수 없습니다.
-    public var isKnown: Bool { totalGB > 0 && !freeGB.isNaN }
+    public var isKnown: Bool { totalGB > 0 && totalGB.isFinite && freeGB.isFinite }
 
     /// 찬 비율 0~1. 전체 크기를 모르거나 0이면 0, 남은 양이 전체보다 크면 0, 음수면 1.
     public var filledFraction: Double {

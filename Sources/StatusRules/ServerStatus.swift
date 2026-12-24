@@ -78,7 +78,7 @@ public struct ServerStatus: Sendable, Equatable {
     /// 값 글은 "20/32GB"처럼 쓴 양과 전체를 보여 줍니다(전체를 모르면 퍼센트).
     public func memoryMeter(words: StatusWords = .korean) -> MeterReading {
         var meter = MeterReading.percent(name: words.memoryName, value: memoryPercent, thresholds: .memory, words: words)
-        if memoryTotalGB > 0, !memoryUsedGB.isNaN {
+        if memoryTotalGB > 0, memoryTotalGB.isFinite, memoryUsedGB.isFinite {
             meter.valueText = "\(StatusText.whole(memoryUsedGB))/" + StatusText.size(memoryTotalGB, words: words)
         }
         return meter
@@ -86,10 +86,9 @@ public struct ServerStatus: Sendable, Equatable {
 
     public func graphicsMeter(words: StatusWords = .korean) -> MeterReading? {
         guard let graphics else { return nil }
-        let temperature = words.temperature.replacingOccurrences(of: "{n}", with: String(StatusText.whole(graphics.temperatureC)))
         return MeterReading(
             name: words.graphicsName,
-            valueText: StatusText.percent(graphics.usePercent, words: words) + " · " + temperature,
+            valueText: StatusText.percent(graphics.usePercent, words: words) + " · " + StatusText.temperature(graphics.temperatureC, words: words),
             fraction: StatusMath.fraction(graphics.usePercent),
             level: Thresholds.temperature.level(for: graphics.temperatureC)
         )
@@ -117,7 +116,7 @@ public struct ServerStatus: Sendable, Equatable {
     /// 맨 아래 한 줄: "켠 지 5일 · 방금 소식". 모르는 것은 지어내지 않습니다(켠 시간은 빼고, 소식 시각은 모른다고 씁니다).
     public func footer(words: StatusWords = .korean) -> String {
         var parts: [String] = []
-        if let uptimeHours, !uptimeHours.isNaN {
+        if let uptimeHours, uptimeHours.isFinite {
             parts.append(words.footerUptime.replacingOccurrences(of: "{up}", with: StatusText.uptime(uptimeHours, words: words)))
         }
         if let ageSeconds {
