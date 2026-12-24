@@ -46,6 +46,7 @@ struct StatusProvider: TimelineProvider {
 
 struct StatusWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     let entry: StatusEntry
 
     var body: some View {
@@ -60,7 +61,7 @@ struct StatusWidgetView: View {
                 Text("아직 못 받았어요").font(.footnote).multilineTextAlignment(.center)
             }
         }
-        .containerBackground(for: .widget) { StatusPalette.dark.background }
+        .containerBackground(for: .widget) { StatusTheme.standard.palette(for: scheme).background }
         .statusTheme(.standard)
     }
 
