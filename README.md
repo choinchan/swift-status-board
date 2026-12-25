@@ -72,6 +72,7 @@ ServerStatus.sampleBusy.verdict().why             // "CPU 93%, 그래픽 97% · 
 - 값이 0~100%인 것만 다룹니다. 초당 요청 수처럼 단위가 다른 값은 `MeterReading`을 직접 만들어 넣어야 합니다.
 - 글은 한국어가 기본이고 영어(`StatusWords.english`)가 있습니다. 다른 언어는 `StatusWords`의 칸을 채워야 합니다. 조사(은/는, 이/가)를 붙이는 문장은 일부러 만들지 않았습니다.
 - 값을 가져오는 일, 알림 보내기, 기록 저장은 하지 않습니다.
+- 소식이 끊긴 서버의 판단은 문장만 "소식이 끊겼어요"로 바뀌고 `level`은 `.calm`입니다. 단계로 알림을 만들려면 `isStale`을 함께 봐야 합니다.
 - 위젯은 시스템이 갱신 횟수를 아끼므로 실시간 표시가 아닙니다.
 
 ## 테스트
@@ -80,7 +81,7 @@ ServerStatus.sampleBusy.verdict().why             // "CPU 93%, 그래픽 97% · 
 swift test
 ```
 
-- `StatusRules`: XCTest 55개. 리눅스(`swift:6.0` 도커, 네트워크 없음)에서 모두 통과했습니다. 경계값, 빈 자료, 값 하나, 시간이 뒤섞인 자료, 100%를 넘는 값, NaN, 소식 끊김 경계, 못 읽은 값, 여러 줄의 오른쪽 끝, 한 줄 판단의 순서, 영어 문장을 다룹니다.
+- `StatusRules`: XCTest 56개. 맥과 리눅스(`swift:6.0`)에서 돕니다. 경계값, 빈 자료, 값 하나, 시간이 뒤섞인 자료, 100%를 넘는 값, NaN, 소식 끊김 경계, 못 읽은 값, 여러 줄의 오른쪽 끝, 한 줄 판단의 순서, 영어 문장을 다룹니다.
 - `StatusBoard`: XCTest 9개(그림 7개, 색 2개). 맥에서만 돌고(`#if canImport(SwiftUI)`), 리눅스에서는 Package.swift가 이 타깃을 뺍니다. GitHub의 맥에서 모두 통과했습니다.
 - CI(`.github/workflows/ci.yml`)는 push와 pull request에서만 돕니다. macOS에서 `swift test` 후 그림(PNG)을 올리고, Ubuntu(`swift:6.0`)에서 `StatusRules`만 테스트합니다.
 
