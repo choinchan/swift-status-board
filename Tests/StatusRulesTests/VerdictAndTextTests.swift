@@ -187,4 +187,9 @@ final class UnknownTests: XCTestCase {
         XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, uptimeHours: .nan, ageSeconds: 600).footer(), "10분 전 소식")
         XCTAssertEqual(ServerStatus(processorPercent: 1, memoryPercent: 1, uptimeHours: 5).footer(words: .english), "Up 5 h · report time unknown")
     }
+
+    func testUnreadGraphicsUseIsNotCalledCalm() {
+        let status = ServerStatus(processorPercent: 1, memoryPercent: 1, graphics: GraphicsReading(usePercent: .nan, temperatureC: 50))
+        XCTAssertEqual(status.verdict().level, .watch)
+    }
 }

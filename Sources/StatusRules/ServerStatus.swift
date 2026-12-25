@@ -86,11 +86,13 @@ public struct ServerStatus: Sendable, Equatable {
 
     public func graphicsMeter(words: StatusWords = .korean) -> MeterReading? {
         guard let graphics else { return nil }
+        // 사용률은 높아도 나쁜 것이 아니라 온도로만 판단한다. 다만 못 읽었으면 괜찮다고 하지 않는다
+        let unread: StatusLevel = graphics.usePercent.isFinite ? .calm : .watch
         return MeterReading(
             name: words.graphicsName,
             valueText: StatusText.percent(graphics.usePercent, words: words) + " · " + StatusText.temperature(graphics.temperatureC, words: words),
             fraction: StatusMath.fraction(graphics.usePercent),
-            level: Thresholds.temperature.level(for: graphics.temperatureC)
+            level: max(unread, Thresholds.temperature.level(for: graphics.temperatureC))
         )
     }
 
