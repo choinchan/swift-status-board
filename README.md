@@ -36,7 +36,7 @@ import StatusRules
 Thresholds.memory.level(for: 88)                  // .watch  (85부터 살펴볼 때, 93부터 급할 때)
 StatusMath.fraction(180)                          // 1.0     (100%를 넘어도 막대는 가득)
 StatusMath.isStale(ageSeconds: 600)               // true    (3분 넘게 소식이 없으면 끊긴 것)
-ServerStatus.sampleBusy.verdict().why             // "메모리 91%, ..." 처럼 나쁜 것부터
+ServerStatus.sampleBusy.verdict().why             // "CPU 93%, 그래픽 97% · 86도, C 12GB 남음, 메모리 29/32GB" 처럼 나쁜 것부터
 ```
 
 부품은 따로 쓸 수 있습니다: `DialGauge`(동그라미), `MeterRow`(이름·값·막대 한 줄), `DriveGrid`(드라이브 격자), `HistoryChart`(1시간/하루 선 그래프), `VerdictHeader`(맨 위 한 줄). 색은 `.statusTheme(StatusTheme(light:dark:))`로 바꿉니다. 위젯에 붙이는 법은 [Examples/WidgetTimeline.md](Examples/WidgetTimeline.md)에 있습니다.
